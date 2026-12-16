@@ -1,5 +1,5 @@
 import { UserModel } from "../../data";
-import { CustomError, RegisterUserDto } from "../../domain";
+import { CustomError, RegisterUserDto, UserEntity } from "../../domain";
 
 export class AuthService {
     // DI
@@ -10,7 +10,26 @@ export class AuthService {
         const existUser = await UserModel.findOne({email: registerUserDto.email});
         if ( existUser ) throw CustomError.badRequest('Email already exists');
 
-        return 'todo ok!'
+        try {
+            const user = new UserModel(registerUserDto);
+            await user.save();
+
+            // encriptar la contraseña
+
+            // JWT <-- para mantener la autenticación del usuario
+
+            // Email de confirmación
+            const { password, ...rest } = UserEntity.fromObject(user);
+
+
+            return {
+                user: {...rest},
+                token: 'ABC'
+            };
+            
+        } catch (error) {
+            throw CustomError.internalServerError(`${error}`);
+        }
 
 
     }

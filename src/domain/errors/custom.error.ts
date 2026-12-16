@@ -25,7 +25,7 @@ export class CustomError extends Error {
         return new CustomError(404, message);
     }
 
-    static internalServerError( message: string ){
+    static internalServerError( message: string ){ 
         return new CustomError(500, message);
     }
 
