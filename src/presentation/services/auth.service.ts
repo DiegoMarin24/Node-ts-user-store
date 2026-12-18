@@ -1,10 +1,14 @@
-import { bcryptAdapter, JwtAdapter } from "../../config";
+import { bcryptAdapter, envs, JwtAdapter } from "../../config";
 import { UserModel } from "../../data";
 import { CustomError, LoginUserDto, RegisterUserDto, UserEntity } from "../../domain";
+import { EmailService } from "./email.service";
 
 export class AuthService {
     // DI
-    constructor() {}
+    constructor(
+        //DI - EmailService
+        private readonly emailService: EmailService,
+    ) {}
 
     public async registerUser( registerUserDto: RegisterUserDto ) {
 
@@ -23,6 +27,8 @@ export class AuthService {
            
 
             // Email de confirmación
+            this.sendEmailValidationLink( user.email )
+
             const { password, ...rest } = UserEntity.fromObject(user);
 
             const token = await JwtAdapter.generateToken({ id: user.id, email: user.email });
@@ -59,6 +65,32 @@ export class AuthService {
             user:{...rest},
             token: token,
         }
+    }
+
+
+
+    private sendEmailValidationLink = async( email: string ) => {
+        
+        const token = await JwtAdapter.generateToken({ email });
+        if( !token ) throw CustomError.internalServerError('Error getting token');
+
+        const link = `${ envs.WEBSERVICE_URL }/auth/validate-email/${ token }`;
+        const html = `
+            <h1>Validate your email</h1>
+            <p>Click on the following link to validate your email</p>
+            <a href="${ link }">Validate your email: ${ email }</a>
+        `;
+
+        const options = {
+            to: email,
+            subject: 'Validate your email',
+            htmlBody: html,
+        }
+
+        const isSent = await this.emailService.sendEmail(options);
+        if (!isSent) throw CustomError.internalServerError('Error sending email');
+        
+        return true;
     }
 
 }
