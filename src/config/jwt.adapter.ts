@@ -1,4 +1,7 @@
 import jwt, { SignOptions } from 'jsonwebtoken';
+import { envs } from './envs';
+
+const JWT_SEED = envs.JWT_SEED;
 
 export class JwtAdapter {
 
@@ -17,6 +20,7 @@ export class JwtAdapter {
 
     static validateToken(token: string){
 
+        throw new Error('Not implemented');
         return;
     }
 
